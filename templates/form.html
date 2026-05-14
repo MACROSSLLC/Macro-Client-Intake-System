@@ -1,0 +1,384 @@
+{% extends 'base.html' %}
+{% block title %}{% if client %}Edit {{ client.full_name }}{% else %}New Client{% endif %} — MacroIntake{% endblock %}
+
+{% block content %}
+{% set is_edit = client is not none and client.id is defined %}
+
+<div class="my-4">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb mb-1 small">
+      <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Dashboard</a></li>
+      <li class="breadcrumb-item"><a href="{{ url_for('clients') }}">Clients</a></li>
+      {% if is_edit %}
+      <li class="breadcrumb-item">
+        <a href="{{ url_for('view_client', client_id=client.id) }}">{{ client.full_name }}</a>
+      </li>
+      {% endif %}
+      <li class="breadcrumb-item active">{% if is_edit %}Edit{% else %}New Client{% endif %}</li>
+    </ol>
+  </nav>
+  <h2 class="fw-bold mb-0">
+    {% if is_edit %}
+      <i class="bi bi-pencil-square me-2 text-primary"></i>Edit Client
+    {% else %}
+      <i class="bi bi-person-plus me-2 text-primary"></i>New Client Intake
+    {% endif %}
+  </h2>
+</div>
+
+<form method="POST" class="needs-validation" novalidate>
+
+  <!-- ── 1. Personal Info ── -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-primary text-white rounded-top">
+      <h6 class="mb-0 fw-semibold"><i class="bi bi-person-circle me-2"></i>Personal Information</h6>
+    </div>
+    <div class="card-body p-4">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">First Name <span class="text-danger">*</span></label>
+          <input type="text" name="first_name" class="form-control"
+                 value="{{ form.first_name or '' }}" required />
+          <div class="invalid-feedback">Required.</div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Last Name <span class="text-danger">*</span></label>
+          <input type="text" name="last_name" class="form-control"
+                 value="{{ form.last_name or '' }}" required />
+          <div class="invalid-feedback">Required.</div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Email <span class="text-danger">*</span></label>
+          <input type="email" name="email" class="form-control"
+                 value="{{ form.email or '' }}" required />
+          <div class="invalid-feedback">Valid email required.</div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Phone</label>
+          <input type="tel" name="phone" class="form-control"
+                 value="{{ form.phone or '' }}" />
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Date of Birth</label>
+          <input type="date" name="dob" class="form-control"
+                 value="{{ form.dob or '' }}" />
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Gender</label>
+          <select name="gender" class="form-select">
+            <option value="">Select…</option>
+            {% for g in ['Male', 'Female', 'Non-binary', 'Prefer not to say'] %}
+            <option value="{{ g }}"
+              {% if (form.gender or '') == g %}selected{% endif %}>{{ g }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Occupation</label>
+          <input type="text" name="occupation" class="form-control"
+                 value="{{ form.occupation or '' }}" />
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Status</label>
+          <select name="status" class="form-select">
+            {% for s in ['New', 'Active', 'On Hold', 'Archived'] %}
+            <option value="{{ s }}"
+              {% if (form.status or 'New') == s %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 2. Physical Stats ── -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-success text-white rounded-top">
+      <h6 class="mb-0 fw-semibold"><i class="bi bi-rulers me-2"></i>Physical Stats</h6>
+    </div>
+    <div class="card-body p-4">
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Height (cm)</label>
+          <input type="number" name="height_cm" class="form-control" step="0.1" min="50" max="280"
+                 value="{{ form.height_cm or '' }}" />
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Weight (kg)</label>
+          <input type="number" name="weight_kg" class="form-control" step="0.1" min="20" max="500"
+                 value="{{ form.weight_kg or '' }}" />
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Body Fat (%)</label>
+          <input type="number" name="body_fat" class="form-control" step="0.1" min="1" max="60"
+                 value="{{ form.body_fat or '' }}" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 3. Goals ── -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-warning text-dark rounded-top">
+      <h6 class="mb-0 fw-semibold"><i class="bi bi-trophy me-2"></i>Goals</h6>
+    </div>
+    <div class="card-body p-4">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Primary Goal</label>
+          <select name="primary_goal" class="form-select">
+            <option value="">Select…</option>
+            {% for g in ['Lose Weight', 'Build Muscle', 'Improve Fitness', 'Maintain Weight',
+                         'Improve Health Markers', 'Increase Energy', 'Athletic Performance',
+                         'Post-injury Recovery', 'Other'] %}
+            <option value="{{ g }}"
+              {% if (form.primary_goal or '') == g %}selected{% endif %}>{{ g }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Secondary Goal</label>
+          <input type="text" name="secondary_goal" class="form-control"
+                 placeholder="e.g. better sleep, more energy"
+                 value="{{ form.secondary_goal or '' }}" />
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Target Weight (kg)</label>
+          <input type="number" name="target_weight" class="form-control" step="0.1"
+                 value="{{ form.target_weight or '' }}" />
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Goal Deadline</label>
+          <input type="date" name="goal_deadline" class="form-control"
+                 value="{{ form.goal_deadline or '' }}" />
+        </div>
+        <div class="col-12">
+          <label class="form-label fw-semibold">Motivation</label>
+          <textarea name="motivation" class="form-control" rows="3"
+                    placeholder="What motivates this client?">{{ form.motivation or '' }}</textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 4. Activity ── -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-info text-white rounded-top">
+      <h6 class="mb-0 fw-semibold"><i class="bi bi-lightning me-2"></i>Activity & Lifestyle</h6>
+    </div>
+    <div class="card-body p-4">
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Activity Level</label>
+          <select name="activity_level" class="form-select">
+            <option value="">Select…</option>
+            {% for a in ['Sedentary', 'Lightly Active', 'Moderately Active', 'Very Active', 'Extremely Active'] %}
+            <option value="{{ a }}"
+              {% if (form.activity_level or '') == a %}selected{% endif %}>{{ a }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Exercise Frequency</label>
+          <select name="exercise_frequency" class="form-select">
+            <option value="">Select…</option>
+            {% for e in ['Never', '1–2x / week', '3–4x / week', '5–6x / week', 'Daily'] %}
+            <option value="{{ e }}"
+              {% if (form.exercise_frequency or '') == e %}selected{% endif %}>{{ e }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Sleep (hours/night)</label>
+          <input type="number" name="sleep_hours" class="form-control" step="0.5" min="2" max="14"
+                 value="{{ form.sleep_hours or '' }}" />
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Stress Level</label>
+          <select name="stress_level" class="form-select">
+            <option value="">Select…</option>
+            {% for s in ['Low', 'Moderate', 'High', 'Very High'] %}
+            <option value="{{ s }}"
+              {% if (form.stress_level or '') == s %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-12">
+          <label class="form-label fw-semibold">Exercise Types</label>
+          <div class="row g-2">
+            {% set current_exercises = (form.exercise_types or '').split(', ') %}
+            {% for ex in ['Weights/Resistance', 'Cardio', 'HIIT', 'Yoga/Pilates',
+                          'Swimming', 'Cycling', 'Running', 'Team Sports', 'Walking', 'Other'] %}
+            <div class="col-6 col-md-4 col-lg-3">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="exercise_types"
+                       value="{{ ex }}" id="ex_{{ loop.index }}"
+                       {% if ex in current_exercises %}checked{% endif %} />
+                <label class="form-check-label small" for="ex_{{ loop.index }}">{{ ex }}</label>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 5. Diet & Nutrition ── -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-danger text-white rounded-top">
+      <h6 class="mb-0 fw-semibold"><i class="bi bi-egg-fried me-2"></i>Diet & Nutrition</h6>
+    </div>
+    <div class="card-body p-4">
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Diet Type</label>
+          <select name="diet_type" class="form-select">
+            <option value="">Select…</option>
+            {% for d in ['Omnivore', 'Vegetarian', 'Vegan', 'Pescatarian', 'Keto',
+                         'Paleo', 'Mediterranean', 'Gluten-Free', 'Dairy-Free', 'Other'] %}
+            <option value="{{ d }}"
+              {% if (form.diet_type or '') == d %}selected{% endif %}>{{ d }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Meals per Day</label>
+          <input type="number" name="meals_per_day" class="form-control" min="1" max="10"
+                 value="{{ form.meals_per_day or '' }}" />
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Meal Prep Time</label>
+          <select name="meal_prep_time" class="form-select">
+            <option value="">Select…</option>
+            {% for m in ['< 15 min', '15–30 min', '30–60 min', '> 60 min'] %}
+            <option value="{{ m }}"
+              {% if (form.meal_prep_time or '') == m %}selected{% endif %}>{{ m }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Weekly Budget ($)</label>
+          <input type="number" name="budget_per_week" class="form-control" step="5"
+                 value="{{ form.budget_per_week or '' }}" />
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Cooking Skill</label>
+          <select name="cooking_skill" class="form-select">
+            <option value="">Select…</option>
+            {% for c in ['Beginner', 'Intermediate', 'Advanced'] %}
+            <option value="{{ c }}"
+              {% if (form.cooking_skill or '') == c %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Water Intake (L/day)</label>
+          <input type="number" name="water_intake_l" class="form-control" step="0.25"
+                 value="{{ form.water_intake_l or '' }}" />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Allergies</label>
+          <input type="text" name="allergies" class="form-control"
+                 placeholder="e.g. nuts, shellfish"
+                 value="{{ form.allergies or '' }}" />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Intolerances</label>
+          <input type="text" name="intolerances" class="form-control"
+                 placeholder="e.g. lactose, gluten"
+                 value="{{ form.intolerances or '' }}" />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Favourite Foods</label>
+          <input type="text" name="favourite_foods" class="form-control"
+                 placeholder="e.g. chicken, rice, avocado"
+                 value="{{ form.favourite_foods or '' }}" />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Disliked Foods</label>
+          <input type="text" name="disliked_foods" class="form-control"
+                 placeholder="e.g. liver, Brussels sprouts"
+                 value="{{ form.disliked_foods or '' }}" />
+        </div>
+        <div class="col-12">
+          <label class="form-label fw-semibold">Supplements</label>
+          <input type="text" name="supplements" class="form-control"
+                 placeholder="e.g. protein powder, creatine, vitamin D"
+                 value="{{ form.supplements or '' }}" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 6. Health ── -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-dark text-white rounded-top">
+      <h6 class="mb-0 fw-semibold"><i class="bi bi-heart-pulse me-2"></i>Health Information</h6>
+    </div>
+    <div class="card-body p-4">
+      <div class="row g-3">
+        <div class="col-12">
+          <label class="form-label fw-semibold">Medical Conditions</label>
+          <textarea name="medical_conditions" class="form-control" rows="3"
+                    placeholder="Any relevant medical conditions, injuries, or health history…">{{ form.medical_conditions or '' }}</textarea>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Current Medications</label>
+          <input type="text" name="medications" class="form-control"
+                 placeholder="e.g. metformin, statins"
+                 value="{{ form.medications or '' }}" />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Digestive Issues</label>
+          <input type="text" name="digestive_issues" class="form-control"
+                 placeholder="e.g. IBS, bloating, acid reflux"
+                 value="{{ form.digestive_issues or '' }}" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 7. Additional ── -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-secondary text-white rounded-top">
+      <h6 class="mb-0 fw-semibold"><i class="bi bi-sticky me-2"></i>Additional</h6>
+    </div>
+    <div class="card-body p-4">
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">How did they hear about us?</label>
+          <select name="how_heard" class="form-select">
+            <option value="">Select…</option>
+            {% for h in ['Instagram', 'Facebook', 'Google Search', 'Referral', 'Podcast',
+                         'YouTube', 'Word of Mouth', 'Other'] %}
+            <option value="{{ h }}"
+              {% if (form.how_heard or '') == h %}selected{% endif %}>{{ h }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-12">
+          <label class="form-label fw-semibold">Extra Notes</label>
+          <textarea name="extra_notes" class="form-control" rows="3"
+                    placeholder="Anything else worth noting…">{{ form.extra_notes or '' }}</textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Submit -->
+  <div class="d-flex gap-3 pb-4">
+    <button type="submit" class="btn btn-primary btn-lg px-5">
+      <i class="bi bi-check-circle me-2"></i>
+      {% if is_edit %}Save Changes{% else %}Add Client{% endif %}
+    </button>
+    {% if is_edit %}
+    <a href="{{ url_for('view_client', client_id=client.id) }}"
+       class="btn btn-outline-secondary btn-lg">Cancel</a>
+    {% else %}
+    <a href="{{ url_for('clients') }}" class="btn btn-outline-secondary btn-lg">Cancel</a>
+    {% endif %}
+  </div>
+
+</form>
+{% endblock %}
